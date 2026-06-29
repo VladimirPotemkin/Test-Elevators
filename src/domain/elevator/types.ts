@@ -2,7 +2,7 @@ export type FloorNumber = number;
 
 export type ElevatorKind = "passenger" | "cargo";
 
-export type ElevatorStatus = "idle" | "moving" | "doorsOpen";
+export type ElevatorStatus = "idle" | "moving" | "doorsOpen" | "loading";
 
 export type Direction = "up" | "down" | "idle";
 
@@ -16,6 +16,8 @@ export interface Elevator {
   status: ElevatorStatus;
   targets: FloorNumber[];
   doorTicksLeft: number;
+  loadingTicksLeft: number;
+  moveProgress: number;
 }
 
 export interface Call {

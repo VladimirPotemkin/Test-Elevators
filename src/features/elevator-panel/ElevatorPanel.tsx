@@ -6,6 +6,7 @@ const STATUS_STYLES: Record<ElevatorStatus, string> = {
   idle: "bg-slate-600",
   moving: "bg-sky-600",
   doorsOpen: "bg-emerald-600",
+  loading: "bg-amber-600",
 };
 
 const DIRECTION_ARROW: Record<Direction, string> = {

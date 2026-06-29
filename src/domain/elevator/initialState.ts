@@ -16,6 +16,8 @@ export function createInitialState(): SimulationState {
         status: "idle",
         targets: [],
         doorTicksLeft: 0,
+        moveProgress: 0,
+        loadingTicksLeft: 0,
       },
       {
         id: "B",
@@ -25,6 +27,8 @@ export function createInitialState(): SimulationState {
         status: "idle",
         targets: [],
         doorTicksLeft: 0,
+        moveProgress: 0,
+        loadingTicksLeft: 0,
       },
       {
         id: "Cargo",
@@ -34,6 +38,8 @@ export function createInitialState(): SimulationState {
         status: "idle",
         targets: [],
         doorTicksLeft: 0,
+        moveProgress: 0,
+        loadingTicksLeft: 0,
       },
     ],
   };

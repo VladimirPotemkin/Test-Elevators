@@ -3,8 +3,15 @@ import { stepElevator } from "./movement";
 import { createInitialState } from "./initialState";
 import { clamp } from "../../shared/lib/clamp";
 import { MIN_FLOOR, MAX_FLOOR } from "./constants";
+import { orderTargets } from "./targets";
 import type { Action } from "./actions";
-import type { Call, LogEvent, SimulationState } from "./types";
+import type {
+  Call,
+  LogEvent,
+  SimulationState,
+  ElevatorId,
+  FloorNumber,
+} from "./types";
 
 function makeLog(tick: number, message: string): LogEvent {
   return { id: crypto.randomUUID(), tick, message };
@@ -15,7 +22,14 @@ function assignCall(state: SimulationState, call: Call): SimulationState {
   const chosenId = selectElevator(state.elevators, call);
   const elevators = state.elevators.map((e) =>
     e.id === chosenId && !e.targets.includes(call.floor)
-      ? { ...e, targets: [...e.targets, call.floor] }
+      ? {
+          ...e,
+          targets: orderTargets(
+            [...e.targets, call.floor],
+            e.currentFloor,
+            e.direction,
+          ),
+        }
       : e,
   );
 
@@ -63,6 +77,33 @@ function tick(state: SimulationState): SimulationState {
   };
 }
 
+function requestFloor(
+  state: SimulationState,
+  elevatorId: ElevatorId,
+  floor: FloorNumber,
+): SimulationState {
+  const elevators = state.elevators.map((e) =>
+    e.id === elevatorId && !e.targets.includes(floor)
+      ? {
+          ...e,
+          targets: orderTargets(
+            [...e.targets, floor],
+            e.currentFloor,
+            e.direction,
+          ),
+        }
+      : e,
+  );
+  return {
+    ...state,
+    elevators,
+    log: [
+      ...state.log,
+      makeLog(state.tick, `${elevatorId} requested floor ${floor} (internal)`),
+    ],
+  };
+}
+
 export function simulationReducer(
   state: SimulationState,
   action: Action,
@@ -91,6 +132,8 @@ export function simulationReducer(
       return { ...state, mode: action.mode };
     case "RESET":
       return createInitialState();
+    case "REQUEST_FLOOR":
+      return requestFloor(state, action.elevatorId, action.floor);
     default:
       return state;
   }

@@ -6,6 +6,7 @@ const STATUS_CELL: Record<ElevatorStatus, string> = {
   idle: "bg-slate-500",
   moving: "bg-sky-500",
   doorsOpen: "bg-emerald-500",
+  loading: "bg-amber-500",
 };
 
 const floors = Array.from(
@@ -15,6 +16,7 @@ const floors = Array.from(
 
 export function ElevatorShaft() {
   const { state } = useSimulation();
+  const allTargets = new Set(state.elevators.flatMap((e) => e.targets));
 
   return (
     <div className="rounded-lg bg-slate-800 p-4">
@@ -27,7 +29,11 @@ export function ElevatorShaft() {
           {floors.map((f) => (
             <div
               key={f}
-              className="flex h-10 w-6 items-center justify-end pr-1 text-xs text-slate-500"
+              className={`flex h-10 w-6 items-center justify-end pr-1 text-xs ${
+                allTargets.has(f)
+                  ? "font-semibold text-sky-400"
+                  : "text-slate-500"
+              }`}
             >
               {f}
             </div>
@@ -51,17 +57,20 @@ function ShaftColumn({ elevator }: Readonly<{ elevator: Elevator }>) {
       </div>
       {floors.map((floor) => {
         const here = floor === elevator.currentFloor;
+        const isTarget = !here && elevator.targets.includes(floor); // заказан, лифт ещё не тут
 
         return (
           <div
             key={floor}
-            className={`flex h-10 items-center justify-center rounded border border-slate-700/40 text-xs ${
+            className={`flex h-10 items-center justify-center rounded border text-xs ${
               here
-                ? `${STATUS_CELL[elevator.status]} font-bold text-white`
-                : "bg-slate-900/40"
+                ? `${STATUS_CELL[elevator.status]} border-slate-700/40 font-bold text-white`
+                : isTarget
+                  ? "border-sky-500/70 bg-sky-500/10 text-sky-300"
+                  : "border-slate-700/40 bg-slate-900/40"
             }`}
           >
-            {here ? elevator.id : ""}
+            {here ? elevator.id : isTarget ? "•" : ""}
           </div>
         );
       })}

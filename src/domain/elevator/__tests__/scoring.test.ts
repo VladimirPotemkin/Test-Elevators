@@ -11,6 +11,8 @@ function elevator(
     status: "idle",
     targets: [],
     doorTicksLeft: 0,
+    loadingTicksLeft: 0,
+    moveProgress: 0,
     ...over,
   };
 }

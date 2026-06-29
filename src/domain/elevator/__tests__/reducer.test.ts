@@ -69,7 +69,10 @@ describe("simulationReducer", () => {
     expect(a.currentFloor).toBe(2);
     expect(a.status).toBe("doorsOpen");
 
-    state = simulationReducer(state, { type: "TICK" }); // двери отработали
+    // прогоняем двери + посадку до полного освобождения (с запасом)
+    for (let i = 0; i < 5; i++) {
+      state = simulationReducer(state, { type: "TICK" });
+    }
     a = state.elevators.find((e) => e.id === "A")!;
     expect(a.status).toBe("idle");
     expect(a.targets).toEqual([]);
@@ -84,5 +87,12 @@ describe("simulationReducer", () => {
     expect(simulationReducer(dirty, { type: "RESET" })).toEqual(
       createInitialState(),
     );
+  });
+  it("REQUEST_FLOOR ведёт конкретный лифт, не трогая остальных", () => {
+    const state = run([{ type: "REQUEST_FLOOR", elevatorId: "B", floor: 4 }]);
+    const byId = (id: string) => state.elevators.find((e) => e.id === id)!;
+    expect(byId("B").targets).toContain(4);
+    expect(byId("A").targets).toEqual([]);
+    expect(byId("Cargo").targets).toEqual([]);
   });
 });

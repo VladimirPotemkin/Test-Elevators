@@ -12,6 +12,8 @@ function elevator(
     status: "idle",
     targets: [],
     doorTicksLeft: 0,
+    loadingTicksLeft: 2,
+    moveProgress: 0,
     ...over,
   };
 }
@@ -45,7 +47,20 @@ describe("stepElevator", () => {
     expect(next.direction).toBe("idle");
   });
 
-  it("после открытых дверей без новых целей становится idle", () => {
+  it("после посадки без новых целей становится idle", () => {
+    const next = stepElevator(
+      elevator({
+        currentFloor: 5,
+        status: "loading",
+        loadingTicksLeft: 1,
+        targets: [5],
+      }),
+    );
+    expect(next.status).toBe("idle");
+    expect(next.targets).toEqual([]);
+  });
+
+  it("после открытых дверей начинается посадка (loading)", () => {
     const next = stepElevator(
       elevator({
         currentFloor: 5,
@@ -54,24 +69,24 @@ describe("stepElevator", () => {
         targets: [5],
       }),
     );
-    expect(next.status).toBe("idle");
-    expect(next.targets).toEqual([]);
+    expect(next.status).toBe("loading"); // двери → посадка
     expect(next.doorTicksLeft).toBe(0);
+    expect(next.targets).toEqual([5]); // цель снимется только ПОСЛЕ посадки
   });
 
-  it("после открытых дверей переходит к следующей цели", () => {
+  it("после посадки переходит к следующей цели", () => {
     const next = stepElevator(
       elevator({
         currentFloor: 5,
-        status: "doorsOpen",
-        doorTicksLeft: 1,
+        status: "loading",
+        loadingTicksLeft: 1,
         targets: [5, 8],
       }),
     );
     expect(next.targets).toEqual([8]);
     expect(next.status).toBe("moving");
     expect(next.direction).toBe("up");
-    expect(next.currentFloor).toBe(5); // на тике освобождения дверей ещё не двигаемся
+    expect(next.currentFloor).toBe(5);
   });
 
   it("без целей просто стоит idle", () => {
@@ -85,5 +100,20 @@ describe("stepElevator", () => {
     );
     expect(next.status).toBe("idle");
     expect(next.direction).toBe("idle");
+  });
+
+  it("грузовой сдвигается на этаж за 2 тика, пассажирский — за 1", () => {
+    // Грузовой на 0, цель 3.
+    const cargo = elevator({
+      id: "Cargo",
+      kind: "cargo",
+      currentFloor: 0,
+      targets: [3],
+    });
+    const after1 = stepElevator(cargo);
+    expect(after1.currentFloor).toBe(0); // ещё копит
+    expect(after1.status).toBe("moving");
+    const after2 = stepElevator(after1);
+    expect(after2.currentFloor).toBe(1); // на втором тике шагнул
   });
 });

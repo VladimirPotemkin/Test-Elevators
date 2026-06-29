@@ -3,6 +3,7 @@ import { SimulationControls } from "./features/simulation-controls/SimulationCon
 import { ElevatorPanel } from "./features/elevator-panel/ElevatorPanel";
 import { ElevatorShaft } from "./features/elevator-shaft/ElevatorShaft";
 import { EventLog } from "./features/event-log/EventLog";
+import { CarControls } from "./features/car-controls/CarControls";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
           <FloorSelector />
           <SimulationControls />
           <ElevatorPanel />
+          <CarControls />
         </div>
         <ElevatorShaft />
         <EventLog />
